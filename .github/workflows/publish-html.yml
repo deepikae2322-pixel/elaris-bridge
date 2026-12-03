@@ -1,0 +1,23 @@
+name: Publish static HTML
+on:
+  push:
+    paths:
+      - .github/workflows/publish-html.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify HTML
+        run: |
+          curl --fail --location --silent --show-error 'https://customer-assets-rejwkqb3.emergentagent.net/wingman/a000bb56-f46e-4002-91f7-cc12294d417a/attachments/202ee47f6f6c49b886bd05a85a12cbf2_index.html' --output index.html
+          echo 'f4acd7ffae99aa22c72b056d12e344292260ed11e0ccdd6d8543bd33d709eb90  index.html' | sha256sum --check
+      - name: Commit verified page
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || { git commit -m 'Publish Elaris Bridge landing page'; git push; }
